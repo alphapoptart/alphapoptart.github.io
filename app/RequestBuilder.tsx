@@ -33,6 +33,8 @@ export default function RequestBuilder(): React.ReactNode {
   const hydrated = useSyncExternalStore(subscribeHydration, getHydrated, getServerHydrated);
   const [draft, setDraft] = useState<RequestDraft>(initial);
   const [result, setResult] = useState('');
+  const ready = [Boolean(draft.problem), Boolean(clean(draft.device) && cleanDetails(draft.details)), Boolean(draft.contactPreference && draft.sessionPreference)];
+  const completed = ready.filter(Boolean).length;
   const [copied, setCopied] = useState('');
   const [error, setError] = useState('');
   const generation = useRef(0);
@@ -96,8 +98,13 @@ export default function RequestBuilder(): React.ReactNode {
     <>
       <noscript><p>You can <a href="sms:+13528750467">text Sean</a> or <a href="tel:+13528750467">call (352) 875-0467</a> directly. The request builder needs JavaScript.</p></noscript>
       <form className="request-builder" onSubmit={submit} noValidate>
+        <div className="request-progress" aria-label="Request progress">
+          <span><strong>Draft checklist</strong><small>Only shared if you choose to send it.</small></span>
+          <progress value={completed} max={3} aria-label="Sections completed" />
+          <span>{completed} of 3 complete</span>
+        </div>
         <fieldset disabled={!hydrated}>
-          <legend><span>01</span> Choose the need</legend>
+          <legend><span>01</span> What do you need help with?</legend>
           <div className="radio-cards">
             {problems.map((problem) => (
               <label key={problem.value}>
@@ -108,15 +115,16 @@ export default function RequestBuilder(): React.ReactNode {
           </div>
         </fieldset>
         <fieldset disabled={!hydrated}>
-          <legend><span>02</span> Describe the device or setup</legend>
+          <legend><span>02</span> What’s happening?</legend>
           <label htmlFor="device">Device or setup</label>
           <input type="text" id="device" maxLength={80} value={draft.device} onChange={(event) => update('device', event.target.value)} aria-invalid={!!error && !clean(draft.device)} required />
           <label htmlFor="details">What is happening?</label>
           <small className="safety-hint" id="details-safety">Please leave out passwords, one-time codes, full financial numbers, medical records, and identity or legal documents.</small>
-          <textarea id="details" maxLength={500} rows={6} value={draft.details} onChange={(event) => update('details', event.target.value)} aria-describedby="details-safety" aria-invalid={!!error && !clean(draft.details)} required />
+          <textarea id="details" maxLength={500} rows={6} value={draft.details} onChange={(event) => update('details', event.target.value)} aria-describedby="details-safety details-count" aria-invalid={!!error && !clean(draft.details)} required />
+          <small className="request-count" id="details-count">{draft.details.length} / 500 characters</small>
         </fieldset>
         <fieldset disabled={!hydrated}>
-          <legend><span>03</span> Choose contact and session preferences</legend>
+          <legend><span>03</span> How should we help?</legend>
           <p className="field-label" id="contact-label">Preferred contact</p>
           <div className="radio-cards compact" role="radiogroup" aria-labelledby="contact-label">
             <label><input type="radio" name="contact" value="text" checked={draft.contactPreference === 'text'} onChange={(event) => update('contactPreference', event.target.value)} required /><span>Text</span></label>
@@ -133,11 +141,18 @@ export default function RequestBuilder(): React.ReactNode {
         <button className="button button-dark request-submit" type="submit" disabled={!hydrated}>Prepare my request</button>
         {result && (
           <section className="request-result" aria-labelledby="request-preview">
-            <h2 id="request-preview">Your request is ready. Nothing has been sent yet.</h2>
+            <h2 id="request-preview">Ready to review</h2>
+            <p>This is your draft. Nothing has been sent.</p>
             <textarea ref={previewRef} aria-label="Prepared request" aria-describedby="request-preview" readOnly value={result} />
             <div className="request-actions">
               <a className="button button-dark" href={`sms:${businessProfile.phoneE164}?body=${encodeURIComponent(result).replace(/'/g, '%27')}`}>Open in Messages</a>
               <button className="button button-light" type="button" onClick={copyRequest}>Copy request</button>
+              <button className="button button-light" type="button" onClick={() => {
+                generation.current += 1;
+                setResult('');
+                setCopied('');
+                document.getElementById('details')?.focus();
+              }}>Edit draft</button>
             </div>
             <p className="copy-status" role="status">{copied}</p>
           </section>
