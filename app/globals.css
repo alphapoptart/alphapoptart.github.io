@@ -450,6 +450,7 @@ footer > small { grid-column: 1 / -1; padding-top: 30px; border-top: 1px solid r
 .request-builder label[for], .field-label { display: block; margin: 16px 0 7px; font-size: 12px; font-weight: 800; }
 .request-builder input[type=text], .request-builder input:not([type]), .request-builder fieldset > textarea, .request-result textarea { width: 100%; min-height: 48px; padding: 12px; border: 1px solid rgba(16,43,53,.3); border-radius: 10px; color: var(--ink); background: var(--paper); font: inherit; font-size: 16px; }
 .request-builder textarea { resize: vertical; }
+.request-count { display: block; margin-top: 6px; text-align: end; color: #526970; font-size: .8rem; }
 .safety-hint { display: block; margin: 0 0 8px; color: #526970; font-size: 11px; line-height: 1.5; }
 .radio-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .radio-cards.compact { grid-template-columns: repeat(3, 1fr); }
@@ -633,3 +634,18 @@ footer > small { grid-column: 1 / -1; padding-top: 30px; border-top: 1px solid r
   .service-card:hover .object-business span:nth-child(2) { transform: translateY(8px) rotateX(62deg) rotateZ(-8deg); }
   .service-card:hover .object-business span:nth-child(3) { transform: translateY(42px) rotateX(62deg) rotateZ(-8deg); }
 }
+
+/* Request workspace: explicit progress and a separate expectation panel. */
+.request-workspace { display:grid; grid-template-columns:minmax(0,2.35fr) minmax(14rem,1fr); gap:clamp(1.2rem,3vw,3rem); align-items:start; }
+.request-progress { display:grid; grid-template-columns:minmax(0,1fr) clamp(4rem,9vw,9rem) auto; align-items:center; gap:.8rem; padding:1rem 1.2rem; background:#e5ede8; color:#17313b; border-radius:14px; font-size:.9rem; }
+.request-progress small { display:block; margin-top:.25rem; }
+.request-progress progress { accent-color:#276f62; width:100%; }
+.request-guide { padding:1.5rem; border:1px solid #baccc3; border-radius:18px; background:#e9f1eb; color:#17313b; }
+.request-guide h3 { font-size:1.5rem; line-height:1.15; margin:.7rem 0 1rem; }
+.request-guide ol { padding-left:1.25rem; margin-bottom:1.2rem; }
+.request-guide li { margin:.55rem 0; }
+.request-result { background:#e8f2e9; border-left:5px solid #287260; }
+.request-result h2 { font-size:clamp(1.4rem,3vw,2rem); margin-bottom:.35rem; }
+.request-result p { margin:0 0 1rem; }
+@media(max-width:800px) { .request-workspace { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:425px) { .request-progress { grid-template-columns:1fr auto; } .request-progress progress { grid-row:2; grid-column:1/-1; } }
